@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="معاينة مستقلة لشخصية القطة 2.5D شبه الواقعية الدافئة لهدية نبأ" />
+  <meta name="description" content="معاينة مستقلة لقطة ثلاثية الأبعاد بهيكل عظمي كامل (93 عظمة) لهدية نبأ" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>معاينة القطة 2.5D — هدية نبأ</title>
+  <title>القطة 3D بهيكل عظمي — هدية نبأ</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231b1624' stroke='%23d4a359' stroke-width='2'/%3E%3Cpath d='M9 21c0-5 3-9 7-9s7 4 7 9' fill='%23f4d8a3'/%3E%3Cpath d='M10 14l2-6 4 4 4-4 2 6' fill='%23f4d8a3'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,15 +17,13 @@
       --surface-soft: rgba(27, 22, 36, 0.86);
       --border: rgba(251, 246, 238, 0.12);
       --ink: #fbf6ee;
-      --ink-muted: rgba(251, 246, 238, 0.68);
+      --ink-muted: rgba(251, 246, 238, 0.72);
       --rose: #c96a7b;
       --rose-strong: #b45668;
       --gold: #d4a359;
       --leaf: #3e6b53;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     html, body {
       margin: 0;
       padding: 0;
@@ -35,9 +33,7 @@
       background: var(--bg-sky);
       color: var(--ink);
       font-family: 'Readex Pro', system-ui, -apple-system, sans-serif;
-      letter-spacing: 0;
     }
-
     .app-shell {
       position: relative;
       display: flex;
@@ -56,9 +52,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-      background: rgba(15, 23, 42, 0.92);
+      gap: 6px;
+      padding: 9px 10px;
+      background: rgba(15, 23, 42, 0.94);
       border-bottom: 1px solid var(--border);
       z-index: 60;
       flex-shrink: 0;
@@ -66,14 +62,13 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
     .brand-title {
       margin: 0;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -82,9 +77,9 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 8px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-variant-numeric: tabular-nums;
       background: rgba(212, 163, 89, 0.14);
       border: 1px solid rgba(212, 163, 89, 0.34);
@@ -106,13 +101,30 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
+    .pill-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(212, 163, 89, 0.42);
+      background: rgba(212, 163, 89, 0.14);
+      color: #f4d8a3;
+      font-family: inherit;
+      font-size: 10.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.bengal {
+      border-color: rgba(251, 246, 238, 0.22);
+      background: rgba(251, 246, 238, 0.08);
+      color: var(--ink);
+    }
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: rgba(251, 246, 238, 0.06);
       color: var(--ink);
@@ -120,18 +132,9 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.18s ease, border-color 0.18s ease;
-    }
-    .icon-btn:hover { background: rgba(251, 246, 238, 0.12); }
-    .icon-btn:focus-visible,
-    .ctrl-btn:focus-visible,
-    .demo-btn:focus-visible,
-    .scene-tab:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
     }
 
-    /* Stage Viewport */
+    /* Interactive 3D Stage */
     .stage {
       position: relative;
       flex: 1 1 auto;
@@ -140,23 +143,20 @@
       background-color: #16101c;
       background-size: cover;
       background-position: center bottom;
-      cursor: pointer;
-      touch-action: manipulation;
     }
     .stage.bg-room {
       background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.28) 0%, rgba(27, 22, 36, 0.12) 48%, rgba(27, 22, 36, 0.62) 100%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.24) 0%, rgba(27, 22, 36, 0.08) 52%, rgba(27, 22, 36, 0.56) 100%),
         url('assets/room_bg.webp');
     }
     .stage.bg-meadow {
       background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.08) 55%, rgba(15, 23, 42, 0.56) 100%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.06) 55%, rgba(15, 23, 42, 0.52) 100%),
         url('assets/meadow_bg.webp');
     }
     .stage.bg-butterflies {
       background: linear-gradient(180deg, #0b1224 0%, #16213e 62%, #18322e 100%);
     }
-
     #bf-canvas {
       position: absolute;
       inset: 0;
@@ -168,11 +168,11 @@
     }
     .stage.bg-butterflies #bf-canvas { display: block; }
 
-    /* Subtle scene switcher overlay */
+    /* Top scene tabs inside stage */
     .scene-strip {
       position: absolute;
-      top: 10px;
-      inset-inline: 10px;
+      top: 9px;
+      inset-inline: 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -182,207 +182,234 @@
     }
     .scene-tabs {
       display: flex;
-      gap: 4px;
+      gap: 3px;
       padding: 3px;
-      border-radius: 11px;
+      border-radius: 10px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       pointer-events: auto;
     }
     .scene-tab {
-      padding: 5px 9px;
+      padding: 4px 8px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 7px;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--ink-muted);
       background: transparent;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.16s ease, color 0.16s ease;
     }
     .scene-tab.active {
-      background: rgba(201, 106, 123, 0.24);
+      background: rgba(201, 106, 123, 0.26);
       color: var(--ink);
       border: 1px solid rgba(201, 106, 123, 0.45);
     }
     .bf-counter {
       display: none;
-      padding: 5px 10px;
-      border-radius: 10px;
+      padding: 4px 9px;
+      border-radius: 9px;
       background: var(--surface-soft);
       border: 1px solid rgba(212, 163, 89, 0.35);
       color: #f4d8a3;
-      font-size: 12px;
+      font-size: 11px;
       font-variant-numeric: tabular-nums;
-      pointer-events: none;
     }
-    .stage.bg-butterflies .bf-counter { display: inline-flex; align-items: center; gap: 5px; }
+    .stage.bg-butterflies .bf-counter { display: inline-flex; align-items: center; gap: 4px; }
 
-    /* Stage Cake reference for gaze tracking */
-    .stage-cake {
+    /* Loading Pill */
+    .loader-pill {
       position: absolute;
-      inset-inline-end: 14px;
-      bottom: 36px;
-      width: 92px;
-      height: auto;
-      opacity: 0.94;
-      filter: drop-shadow(0 12px 20px rgba(10, 6, 14, 0.55));
-      pointer-events: none;
-      z-index: 10;
-      transition: opacity 0.25s ease;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(27, 22, 36, 0.92);
+      border: 1px solid rgba(212, 163, 89, 0.4);
+      color: #f4d8a3;
+      font-size: 12px;
+      z-index: 58;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.28s ease;
     }
-    .stage:not(.bg-room) .stage-cake { opacity: 0; }
+    .loader-pill.hidden { opacity: 0; pointer-events: none; }
+    .loader-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--gold);
+      animation: pulse 0.9s infinite alternate;
+    }
+    @keyframes pulse { from { opacity: 0.35; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
 
-    /* SafeZone Demo Overlay */
+    /* Speech bubble */
+    .k-speech {
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: auto;
+      width: max-content;
+      max-width: min(214px, 60vw);
+      padding: 6px 11px;
+      border-radius: 13px;
+      background: rgba(27, 22, 36, 0.93);
+      border: 1px solid rgba(212, 163, 89, 0.36);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      color: #fbf6ee;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 56;
+    }
+    .k-speech.visible { opacity: 1; }
+
+    /* SafeZone Demo Box */
     .safezone-demo {
       position: absolute;
       left: 50%;
-      top: 32%;
+      top: 28%;
       transform: translate(-50%, -50%);
-      padding: 12px 16px;
+      padding: 10px 14px;
       width: 210px;
-      border-radius: 14px;
+      border-radius: 13px;
       background: rgba(27, 22, 36, 0.92);
       border: 1.5px dashed rgba(212, 163, 89, 0.72);
       color: var(--ink);
       text-align: center;
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1.45;
       z-index: 54;
       display: none;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
     .safezone-demo.visible { display: block; }
-    .safezone-demo strong { display: block; color: #f4d8a3; margin-bottom: 4px; font-weight: 500; }
+    .safezone-demo strong { display: block; color: #f4d8a3; margin-bottom: 3px; font-weight: 500; }
 
-    /* Stage helper hint */
+    /* Crisp 1-line Bottom Hint */
     .stage-hint {
       position: absolute;
       bottom: 0;
       inset-inline: 0;
-      padding: 14px 10px 7px;
-      background: linear-gradient(180deg, transparent, rgba(15, 23, 42, 0.78));
+      padding: 14px 10px 6px;
+      background: linear-gradient(180deg, transparent, rgba(15, 23, 42, 0.8));
       text-align: center;
-      font-size: 11px;
-      color: rgba(251, 246, 238, 0.88);
+      font-size: 10.5px;
+      color: rgba(251, 246, 238, 0.9);
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       pointer-events: none;
-      z-index: 14;
+      z-index: 25;
     }
 
-    /* Compact Control Dock (Mobile First) */
+    /* Compact Mobile Controls Dock */
     .controls {
       flex-shrink: 0;
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(15, 23, 42, 0.97);
       border-top: 1px solid var(--border);
-      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      padding: 8px 9px calc(8px + env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       z-index: 60;
     }
-
     .demo-row {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 6px;
     }
     .demo-btn {
-      height: 38px;
+      height: 36px;
       border: 1px solid rgba(251, 246, 238, 0.14);
       border-radius: 10px;
       background: var(--rose);
       color: var(--ink);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: background-color 0.16s ease, transform 0.12s ease;
+      gap: 5px;
     }
     .demo-btn:hover { background: var(--rose-strong); }
-    .demo-btn:active { transform: scale(0.98); }
-    .demo-btn.running {
-      background: var(--leaf);
-      border-color: rgba(251, 246, 238, 0.25);
-    }
+    .demo-btn.running { background: var(--leaf); }
 
     .states-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
+      gap: 4px;
     }
     .ctrl-btn {
-      min-height: 34px;
-      padding: 5px 6px;
-      border-radius: 9px;
+      min-height: 31px;
+      padding: 4px 5px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: rgba(251, 246, 238, 0.05);
       color: var(--ink-muted);
       font-family: inherit;
-      font-size: 11px;
-      line-height: 1.25;
+      font-size: 10.5px;
+      line-height: 1.2;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 1px;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
     }
-    .ctrl-btn bdi {
-      font-size: 9.5px;
-      opacity: 0.72;
-      font-weight: 400;
-    }
+    .ctrl-btn bdi { font-size: 9px; opacity: 0.7; }
     .ctrl-btn.active {
-      background: rgba(201, 106, 123, 0.22);
+      background: rgba(201, 106, 123, 0.24);
       border-color: rgba(201, 106, 123, 0.65);
       color: var(--ink);
     }
-    .ctrl-btn:active { transform: scale(0.97); }
+    .ctrl-btn.gold-active {
+      background: rgba(212, 163, 89, 0.2);
+      border-color: rgba(212, 163, 89, 0.62);
+      color: #f4d8a3;
+    }
+    .cam-btn { min-width: 96px; flex-direction: row; gap: 4px; font-size: 11px; height: 36px; }
 
-    .options-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-    .options-row .ctrl-btn {
-      min-height: 32px;
-      flex-direction: row;
-      font-size: 11.5px;
-    }
-    .utils-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 5px;
-    }
-    .utils-row .ctrl-btn {
-      min-height: 32px;
-      flex-direction: row;
-      font-size: 11px;
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
       gap: 4px;
+      justify-content: space-between;
     }
-    .utils-row .ctrl-btn.active {
+    .chip {
+      flex: 1 1 auto;
+      min-height: 27px;
+      padding: 3px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(251, 246, 238, 0.04);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
       background: rgba(212, 163, 89, 0.2);
       border-color: rgba(212, 163, 89, 0.6);
       color: #f4d8a3;
+    }
+    .ctrl-btn:focus-visible, .demo-btn:focus-visible, .chip:focus-visible, .pill-btn:focus-visible, .icon-btn:focus-visible, .scene-tab:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 1px;
     }
   </style>
 </head>
 <body>
   <main class="app-shell">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <h1 class="brand-title">معاينة القطة <bdi dir="ltr">2.5D</bdi></h1>
+        <h1 class="brand-title">القطة <bdi dir="ltr">3D</bdi> بهيكل عظمي</h1>
         <span class="status-badge">
           <span class="status-dot"></span>
           <bdi dir="ltr" id="badge-state">IDLE</bdi>
@@ -391,18 +418,17 @@
         </span>
       </div>
       <div class="top-actions">
-        <button id="mute-btn" class="icon-btn" type="button" aria-label="كتم أو تفعيل الصوت" title="الصوت">
-          <svg id="mute-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <button id="coat-btn" class="pill-btn" type="button" title="تبديل لون الفرو">ذهبي</button>
+        <button id="mute-btn" class="icon-btn" type="button" aria-label="كتم أو تفعيل الصوت">
+          <svg id="mute-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <path d="M11 5L6 9H2v6h4l5 4V5z"/>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
           </svg>
         </button>
       </div>
     </header>
 
-    <!-- Interactive Stage -->
-    <section id="stage" class="stage bg-room" aria-label="مسرح تجربة حركة القطة">
+    <section id="stage" class="stage bg-room" aria-label="مسرح القطة ثلاثية الأبعاد بهيكل عظمي">
       <canvas id="bf-canvas"></canvas>
 
       <div class="scene-strip">
@@ -412,466 +438,366 @@
           <button class="scene-tab" data-scene="butterflies" role="tab" aria-selected="false">ساحة الفراشات</button>
         </div>
         <span id="bf-counter" class="bf-counter">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="#f3d79b"><path d="M12 10c-2-5-7-6-8-2-1 3 1 6 4 6-2 1-3 3-2 5 2 2 5 0 6-3 1 3 4 5 6 3 1-2 0-4-2-5 3 0 5-3 4-6-1-4-6-3-8 2z"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="#f3d79b"><path d="M12 10c-2-5-7-6-8-2-1 3 1 6 4 6-2 1-3 3-2 5 2 2 5 0 6-3 1 3 4 5 6 3 1-2 0-4-2-5 3 0 5-3 4-6-1-4-6-3-8 2z"/></svg>
           <bdi dir="ltr" id="bf-score">0</bdi>
         </span>
       </div>
 
-      <img id="stage-cake" class="stage-cake" src="assets/luxury_cake.webp" alt="كعكة الغرفة المرجعية" draggable="false" />
+      <div id="loader-pill" class="loader-pill" role="status">
+        <span class="loader-dot"></span>
+        <span id="loader-text">جارٍ تحميل الهيكل العظمي (93 عظمة)...</span>
+      </div>
 
       <div id="safezone-box" class="safezone-demo" role="region" aria-label="منطقة محمية تجريبية">
         <strong>منطقة محمية (<bdi dir="ltr">SafeZone</bdi>)</strong>
-        <span>القطة وفقاعة كلامها تتفاديان هذا الزر تلقائياً دون تداخل</span>
+        <span>فقاعة كلام القطة تتفادى هذا الزر تلقائياً</span>
       </div>
 
       <div id="stage-hint" class="stage-hint">
-        امسحي الرأس للخُرخُرة • اسحبي للنقل • انقري للمشي أو القفز
+        اسحبي الخلفية للدوران 360° • امسحي الرأس للخُرخُرة • انقري الأرضية للمشي
       </div>
     </section>
 
-    <!-- Bottom Controls Dock -->
-    <section class="controls" aria-label="أزرار اختبار القطة">
+    <section class="controls" aria-label="أزرار التحكم بالقطة ثلاثية الأبعاد">
       <div class="demo-row">
         <button id="demo-btn" class="demo-btn" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
           <span id="demo-label">تشغيل عرض تلقائي (<bdi dir="ltr">Demo All</bdi>)</span>
         </button>
-        <button id="flip-btn" class="ctrl-btn" type="button" style="min-width:86px;" aria-label="عكس اتجاه القطة">
-          <span id="flip-label">اتجاه: يمين</span>
+        <button id="cam-btn" class="ctrl-btn cam-btn" type="button" title="تبديل زاوية الكاميرا">
+          <span id="cam-label">كاميرا: 3/4</span>
         </button>
       </div>
 
-      <!-- 9 Required FSM States -->
-      <div class="states-grid" role="group" aria-label="حالات حركة القطة">
-        <button class="ctrl-btn active" data-state="IDLE" type="button">سكون وتنفّس <bdi dir="ltr">IDLE</bdi></button>
-        <button class="ctrl-btn" data-state="WALK" type="button">مشي متناوب <bdi dir="ltr">WALK</bdi></button>
-        <button class="ctrl-btn" data-state="SURPRISED" type="button">دهشة وقفزة <bdi dir="ltr">SURPRISED</bdi></button>
-        <button class="ctrl-btn" data-state="EAT" type="button">أكل الكعكة <bdi dir="ltr">EAT</bdi></button>
-        <button class="ctrl-btn" data-state="WIND_BLOWN" type="button">نفخة ريح <bdi dir="ltr">WIND_BLOWN</bdi></button>
-        <button class="ctrl-btn" data-state="JEALOUS" type="button">غيرة لطيفة <bdi dir="ltr">JEALOUS</bdi></button>
-        <button class="ctrl-btn" data-state="JUMP_ARC" type="button">قفز مقوّس <bdi dir="ltr">JUMP_ARC</bdi></button>
+      <!-- 12 Main Feline Skeletal States -->
+      <div class="states-grid" role="group" aria-label="حركات القطة الأساسية">
+        <button class="ctrl-btn active" data-state="IDLE" type="button">سكون <bdi dir="ltr">IDLE</bdi></button>
+        <button class="ctrl-btn" data-state="WALK" type="button">مشي رباعي <bdi dir="ltr">WALK</bdi></button>
+        <button class="ctrl-btn" data-state="EAT" type="button">أكل ومضغ <bdi dir="ltr">EAT</bdi></button>
+        <button class="ctrl-btn" data-state="SLEEP" type="button">نوم ملتّف <bdi dir="ltr">SLEEP</bdi></button>
+        <button class="ctrl-btn" data-state="LIE_DOWN" type="button">استلقاء <bdi dir="ltr">LIE</bdi></button>
+        <button class="ctrl-btn" data-state="STRETCH" type="button">تمدّد وتثاؤب <bdi dir="ltr">STRETCH</bdi></button>
+        <button class="ctrl-btn" data-state="SIT" type="button">جلوس <bdi dir="ltr">SIT</bdi></button>
+        <button class="ctrl-btn" data-state="GROOM" type="button">تنظيف الكف <bdi dir="ltr">GROOM</bdi></button>
+        <button class="ctrl-btn" data-state="PETTING" type="button">مسح الرأس <bdi dir="ltr">PET</bdi></button>
+        <button class="ctrl-btn" data-state="MEOW" type="button">مواء ودهشة <bdi dir="ltr">MEOW</bdi></button>
+        <button class="ctrl-btn" data-state="JUMP_ARC" type="button">قفز مقوّس <bdi dir="ltr">JUMP</bdi></button>
         <button class="ctrl-btn" data-state="DANCE" type="button">رقصة فرح <bdi dir="ltr">DANCE</bdi></button>
-        <button class="ctrl-btn" data-state="DRAGGED" type="button">وضع السحب <bdi dir="ltr">DRAGGED</bdi></button>
       </div>
 
-      <!-- Accessories (semi-realistic child of head) -->
-      <div class="options-row" role="group" aria-label="إكسسوارات القطة">
-        <button class="ctrl-btn active" data-acc="none" type="button">بدون</button>
-        <button class="ctrl-btn" data-acc="crown" type="button">تاج</button>
-        <button class="ctrl-btn" data-acc="bow" type="button">فيونكة</button>
-        <button class="ctrl-btn" data-acc="hat" type="button">قبعة</button>
-      </div>
-
-      <!-- Quick Utility Toggles -->
-      <div class="utils-row">
-        <button id="zoom-btn" class="ctrl-btn" type="button">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
-          <span id="zoom-label">تقريب 1.65×</span>
-        </button>
-        <button id="safezone-btn" class="ctrl-btn" type="button">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 2"/></svg>
-          <span><bdi dir="ltr">SafeZone</bdi></span>
-        </button>
-        <button id="pet-test-btn" class="ctrl-btn" type="button">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-4.5-9.2-9C1.1 8.5 3.3 5 6.8 5c2 0 3.7 1.1 5.2 2.8C13.5 6.1 15.2 5 17.2 5c3.5 0 5.7 3.5 4 7-2.2 4.5-9.2 9-9.2 9z"/></svg>
-          <span>مسح الرأس</span>
-        </button>
+      <!-- Accessories + Scarf + Extra states + SafeZone -->
+      <div class="chips-row" role="group" aria-label="إكسسوارات وحالات إضافية">
+        <button class="chip" data-acc="none" type="button">بدون</button>
+        <button class="chip active" data-acc="crown" type="button">تاج</button>
+        <button class="chip" data-acc="bow" type="button">فيونكة</button>
+        <button class="chip" data-acc="hat" type="button">قبعة</button>
+        <button class="chip active" id="scarf-btn" type="button">وشاح</button>
+        <button class="chip" data-state="WIND_BLOWN" type="button">ريح</button>
+        <button class="chip" data-state="JEALOUS" type="button">غيرة</button>
+        <button class="chip" data-state="DRAGGED" type="button">سحب</button>
+        <button class="chip" id="safezone-btn" type="button"><bdi dir="ltr">SafeZone</bdi></button>
       </div>
     </section>
   </main>
 
-  <script src="kitten-rig-25d.js"></script>
-  <script>
-    (function () {
-      'use strict';
-      const stage = document.getElementById('stage');
-      const badgeState = document.getElementById('badge-state');
-      const badgeFps = document.getElementById('badge-fps');
-      const stageCake = document.getElementById('stage-cake');
-      const safezoneBox = document.getElementById('safezone-box');
-      const stageHint = document.getElementById('stage-hint');
-      const bfCanvas = document.getElementById('bf-canvas');
-      const bfScoreEl = document.getElementById('bf-score');
+  <script type="module">
+    import { createNabaCat3D } from './cat-rig-3d.js';
 
-      let activeScene = 'room';
-      let isZoomed = false;
-      let safeZoneOn = false;
-      let currentFps = 60;
-      let facingDir = 1;
-      let demoTimer = null;
-      let demoRunning = false;
+    const stage = document.getElementById('stage');
+    const badgeState = document.getElementById('badge-state');
+    const badgeFps = document.getElementById('badge-fps');
+    const loaderPill = document.getElementById('loader-pill');
+    const loaderText = document.getElementById('loader-text');
+    const stageHint = document.getElementById('stage-hint');
+    const safezoneBox = document.getElementById('safezone-box');
+    const bfCanvas = document.getElementById('bf-canvas');
+    const bfScoreEl = document.getElementById('bf-score');
 
-      const BASE_SCALE = window.innerWidth < 430 ? 0.42 : 0.46;
-      const ZOOM_SCALE = window.innerWidth < 430 ? 0.64 : 0.68;
+    let activeScene = 'room';
+    let safeZoneOn = false;
+    let demoRunning = false;
+    let demoTimer = null;
+    const camOrder = ['hero', 'face', 'side'];
+    const camLabels = { hero: 'كاميرا: 3/4', face: 'كاميرا: وجه', side: 'كاميرا: جانبي' };
+    let camIdx = 0;
 
-      const stageRect = stage.getBoundingClientRect();
-      const kitten = window.NabaKitten25D.create({
-        atlasUrl: 'assets/kitten_atlas.webp',
-        mount: stage,
-        scale: BASE_SCALE,
-        x: stageRect.width * 0.50,
-        y: Math.max(250, stageRect.height - 52),
-        onStateChange: (st) => {
-          updateBadge(st);
-          highlightStateBtn(st);
-        },
-        onFpsSample: (fps) => {
-          currentFps = fps;
-          updateBadge(kitten.state);
-        }
-      });
-
-      function updateBadge(st) {
+    const cat = createNabaCat3D({
+      mount: stage,
+      modelUrl: 'assets/cat_rigged_3d.glb',
+      onLoadProgress: (p) => {
+        loaderText.textContent = `جارٍ تحميل الهيكل العظمي... ${Math.round(p * 100)}%`;
+      },
+      onStateChange: (st) => {
         badgeState.textContent = st;
-        badgeFps.textContent = `${currentFps}fps`;
-      }
-
-      function highlightStateBtn(st) {
         document.querySelectorAll('[data-state]').forEach((b) => {
           b.classList.toggle('active', b.dataset.state === st);
         });
+      },
+      onFpsSample: (fps) => {
+        badgeFps.textContent = `${fps}fps`;
       }
+    });
+    window.__nabaCat3D = cat;
 
-      function pointGazeAtCake() {
-        if (activeScene !== 'room') return;
-        const r = stageCake.getBoundingClientRect();
-        kitten.setLookTarget(r.left + r.width * 0.5, r.top + r.height * 0.4);
-      }
+    cat.ready.then(() => {
+      loaderPill.classList.add('hidden');
+      syncSafeZones();
+      cat.say('أهلاً بكِ! أنا الآن مجسّمة بـ 93 عظمة حقيقية', 3200);
+    }).catch((err) => {
+      console.error(err);
+      loaderText.textContent = 'تعذّر تحميل النموذج ثلاثي الأبعاد';
+    });
 
-      function syncSafeZones() {
-        const list = ['.scene-strip'];
-        if (safeZoneOn) list.push('#safezone-box');
-        kitten.setSafeZones(list);
-      }
+    function syncSafeZones() {
+      const list = ['.scene-strip'];
+      if (safeZoneOn) list.push('#safezone-box');
+      cat.setSafeZones(list);
+    }
 
-      // ---- Scene Switcher & DPR-Aware Butterfly Field ----
-      let bfRaf = null, bfTargets = [], bfStars = [], bfScore = 0;
+    // ---- Camera Preset Switch ----
+    const camBtn = document.getElementById('cam-btn');
+    const camLabel = document.getElementById('cam-label');
+    function applyCam(preset) {
+      camIdx = Math.max(0, camOrder.indexOf(preset));
+      cat.setCameraPreset(preset);
+      camLabel.textContent = camLabels[preset];
+    }
+    camBtn.addEventListener('click', () => {
+      applyCam(camOrder[(camIdx + 1) % camOrder.length]);
+    });
 
-      function resizeBfCanvas() {
-        const r = stage.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        bfCanvas.width = Math.max(1, Math.round(r.width * dpr));
-        bfCanvas.height = Math.max(1, Math.round(r.height * dpr));
-        const ctx = bfCanvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        return { w: r.width, h: r.height };
-      }
+    // ---- Coat Switch (Ginger Tabby <-> Original Bengal) ----
+    const coatBtn = document.getElementById('coat-btn');
+    coatBtn.addEventListener('click', () => {
+      const next = cat.coat === 'ginger' ? 'bengal' : 'ginger';
+      cat.setCoat(next);
+      coatBtn.textContent = next === 'ginger' ? 'ذهبي' : 'بنغالي';
+      coatBtn.classList.toggle('bengal', next === 'bengal');
+    });
 
-      function spawnButterfly(w, h) {
-        const cols = ['#f3d79b', '#e89eb0', '#c7b8f5', '#b9e0f5'];
-        return {
-          x: 34 + Math.random() * Math.max(40, w - 68),
-          y: 78 + Math.random() * Math.max(80, h - 180),
-          vx: (Math.random() - 0.5) * 48,
-          vy: (Math.random() - 0.5) * 32,
-          phase: Math.random() * Math.PI * 2,
-          color: cols[Math.floor(Math.random() * cols.length)],
-          size: 11 + Math.random() * 5
-        };
-      }
+    // ---- Mute ----
+    const muteBtn = document.getElementById('mute-btn');
+    const muteIcon = document.getElementById('mute-icon');
+    let muted = false;
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      cat.audio.setMuted(muted);
+      muteIcon.innerHTML = muted
+        ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>'
+        : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>';
+    });
 
-      function startButterflyField() {
-        stopButterflyField();
-        const { w, h } = resizeBfCanvas();
-        const ctx = bfCanvas.getContext('2d');
-        bfTargets = Array.from({ length: 7 }, () => spawnButterfly(w, h));
-        bfStars = Array.from({ length: 54 }, () => ({
-          x: Math.random() * w, y: Math.random() * h * 0.72,
-          r: 0.7 + Math.random() * 1.4, p: Math.random() * 6
-        }));
-        let last = performance.now();
+    // ---- Accessories & Scarf ----
+    document.querySelectorAll('[data-acc]').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('[data-acc]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        cat.setAccessory(b.dataset.acc);
+      });
+    });
+    const scarfBtn = document.getElementById('scarf-btn');
+    let scarfOn = true;
+    scarfBtn.addEventListener('click', () => {
+      scarfOn = !scarfOn;
+      scarfBtn.classList.toggle('active', scarfOn);
+      cat.setScarf(scarfOn);
+    });
 
-        function loop(now) {
-          const dt = Math.min((now - last) / 1000, 0.05);
-          last = now;
-          const rw = stage.clientWidth;
-          const rh = stage.clientHeight;
-          ctx.clearRect(0, 0, rw, rh);
+    // ---- SafeZone Toggle ----
+    const szBtn = document.getElementById('safezone-btn');
+    szBtn.addEventListener('click', () => {
+      safeZoneOn = !safeZoneOn;
+      szBtn.classList.toggle('active', safeZoneOn);
+      safezoneBox.classList.toggle('visible', safeZoneOn);
+      syncSafeZones();
+      cat.say(safeZoneOn ? 'الفقاعة تتجنب المربع المحمي الآن' : 'أُزيلت المنطقة المحمية', 2200);
+    });
 
-          // Twinkling stars
-          for (const s of bfStars) {
-            ctx.fillStyle = `rgba(251,246,238,${(0.3 + 0.6 * Math.abs(Math.sin(now * 0.002 + s.p))).toFixed(2)})`;
-            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    // ---- State Buttons ----
+    const STATE_LINES = {
+      IDLE: 'تنفّس، رمش تلقائي، ونظرة تتبع إصبعك',
+      WALK: 'مشي رباعي بمفاصل حقيقية دون انزلاق',
+      EAT: 'أفتح فكي وأحرّك لساني مع قطعة الكيك',
+      SLEEP: 'نوم ملتّف وأجفان مغلقة بالكامل',
+      LIE_DOWN: 'استلقاء هادئ ومراقبة المكان',
+      STRETCH: 'تمدّد طويل للظهر والأطراف مع تثاؤب',
+      SIT: 'جلوس متوازن بذيل ملتف حول الجسم',
+      GROOM: 'أرفع كفي وأنظّفها بلساني',
+      PETTING: 'خرخرخر... سعادة وعيون مبتسمة',
+      MEOW: 'ميااااو! حركة فك كاملة مع صوت حقيقي',
+      JUMP_ARC: 'قفزة مقوّسة بثلاث مراحل وغبار نجوم',
+      DANCE: 'رقصة احتفالية بتلويح الكفين',
+      WIND_BLOWN: 'أقاوم الريح وأُطوي أذنيّ للخلف',
+      JEALOUS: 'هممف، نظرة جانبية وغيرة لطيفة',
+      DRAGGED: 'اسحبي جسمي أو حرّكي الكاميرا حولي'
+    };
+
+    document.querySelectorAll('[data-state]').forEach((b) => {
+      b.addEventListener('click', () => {
+        stopDemo();
+        const st = b.dataset.state;
+        if (st === 'EAT') applyCam('face');
+        else if (st === 'STRETCH' || st === 'WALK') applyCam('side');
+        else if (st === 'SLEEP' || st === 'LIE_DOWN' || st === 'SIT' || st === 'DANCE' || st === 'PETTING') applyCam('hero');
+        cat.setState(st);
+        cat.say(STATE_LINES[st] || '', 2600);
+      });
+    });
+
+    // ---- Butterfly Arena Canvas ----
+    let bfRaf = null, bfTargets = [], bfStars = [], bfScore = 0;
+    function resizeBf() {
+      const r = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bfCanvas.width = Math.max(1, Math.round(r.width * dpr));
+      bfCanvas.height = Math.max(1, Math.round(r.height * dpr));
+      const ctx = bfCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: r.width, h: r.height };
+    }
+    function spawnBf(w, h) {
+      const cols = ['#f3d79b', '#e89eb0', '#c7b8f5', '#b9e0f5'];
+      return {
+        x: 34 + Math.random() * Math.max(40, w - 68),
+        y: 66 + Math.random() * Math.max(80, h - 180),
+        vx: (Math.random() - 0.5) * 52,
+        vy: (Math.random() - 0.5) * 34,
+        phase: Math.random() * Math.PI * 2,
+        color: cols[Math.floor(Math.random() * cols.length)],
+        size: 10 + Math.random() * 5
+      };
+    }
+    function startBf() {
+      stopBf();
+      const { w, h } = resizeBf();
+      const ctx = bfCanvas.getContext('2d');
+      bfTargets = Array.from({ length: 7 }, () => spawnBf(w, h));
+      bfStars = Array.from({ length: 48 }, () => ({
+        x: Math.random() * w, y: Math.random() * h * 0.68,
+        r: 0.7 + Math.random() * 1.4, p: Math.random() * 6
+      }));
+      let last = performance.now();
+      const loop = (now) => {
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const rw = stage.clientWidth, rh = stage.clientHeight;
+        ctx.clearRect(0, 0, rw, rh);
+        for (const s of bfStars) {
+          ctx.fillStyle = `rgba(251,246,238,${(0.3 + 0.6 * Math.abs(Math.sin(now * 0.002 + s.p))).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        }
+        const kc = cat.getCatScreenCenter();
+        for (let i = bfTargets.length - 1; i >= 0; i--) {
+          const b = bfTargets[i];
+          b.x += b.vx * dt;
+          b.y += (b.vy + Math.sin(now * 0.004 + b.phase) * 16) * dt;
+          b.phase += dt * 11;
+          if (b.x < 22 || b.x > rw - 22) b.vx *= -1;
+          if (b.y < 58 || b.y > rh - 64) b.vy *= -1;
+          const flap = Math.abs(Math.sin(b.phase)) * 0.8 + 0.2;
+          const sz = b.size;
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.fillStyle = b.color;
+          ctx.shadowColor = b.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.ellipse(-sz * 0.52 * flap, -sz * 0.26, sz * 0.58 * flap, sz * 0.42, -0.35, 0, Math.PI * 2);
+          ctx.ellipse(sz * 0.52 * flap, -sz * 0.26, sz * 0.58 * flap, sz * 0.42, 0.35, 0, Math.PI * 2);
+          ctx.ellipse(-sz * 0.36 * flap, sz * 0.28, sz * 0.38 * flap, sz * 0.28, 0.35, 0, Math.PI * 2);
+          ctx.ellipse(sz * 0.36 * flap, sz * 0.28, sz * 0.38 * flap, sz * 0.28, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          if (Math.hypot(b.x - kc.x, b.y - kc.y) < 58) {
+            bfScore++; bfScoreEl.textContent = bfScore;
+            cat.audio.playChime([659.25, 880, 1174.6], 0.032);
+            bfTargets.splice(i, 1); bfTargets.push(spawnBf(rw, rh));
           }
-
-          // Subtle tulip row silhouettes along bottom
-          const tc = Math.max(12, Math.floor(rw / 24));
-          for (let i = 0; i < tc; i++) {
-            const tx = (i + 0.5) * (rw / tc);
-            const th = 26 + (i % 4) * 10;
-            const sw = Math.sin(now * 0.0018 + i) * 3.5;
-            ctx.strokeStyle = '#2f5a44';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(tx, rh);
-            ctx.quadraticCurveTo(tx + sw * 0.5, rh - th * 0.5, tx + sw, rh - th);
-            ctx.stroke();
-            ctx.fillStyle = i % 2 === 0 ? '#c96a7b' : '#d4a359';
-            ctx.beginPath();
-            ctx.ellipse(tx + sw, rh - th - 4, 5, 7, sw * 0.03, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = 'rgba(251, 246, 238, 0.25)';
-            ctx.beginPath();
-            ctx.ellipse(tx + sw - 1.5, rh - th - 6, 1.5, 3, -0.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Glowing 4-wing butterflies
-          const kx = kitten.x;
-          const ky = kitten.y - kitten.jumpY - 190 * kitten.scale;
-          for (let i = bfTargets.length - 1; i >= 0; i--) {
-            const b = bfTargets[i];
-            b.x += b.vx * dt;
-            b.y += (b.vy + Math.sin(now * 0.004 + b.phase) * 16) * dt;
-            b.phase += dt * 11;
-            if (b.x < 22 || b.x > rw - 22) b.vx *= -1;
-            if (b.y < 66 || b.y > rh - 64) b.vy *= -1;
-
-            const flap = Math.abs(Math.sin(b.phase)) * 0.8 + 0.2;
-            const sz = b.size;
-            ctx.save();
-            ctx.translate(b.x, b.y);
-            ctx.rotate(Math.atan2(b.vy, b.vx) * 0.14);
-            ctx.fillStyle = b.color;
-            ctx.shadowColor = b.color;
-            ctx.shadowBlur = 10;
-            ctx.beginPath();
-            ctx.ellipse(-sz * 0.52 * flap, -sz * 0.26, sz * 0.58 * flap, sz * 0.42, -0.35, 0, Math.PI * 2);
-            ctx.ellipse(sz * 0.52 * flap, -sz * 0.26, sz * 0.58 * flap, sz * 0.42, 0.35, 0, Math.PI * 2);
-            ctx.ellipse(-sz * 0.36 * flap, sz * 0.28, sz * 0.38 * flap, sz * 0.28, 0.35, 0, Math.PI * 2);
-            ctx.ellipse(sz * 0.36 * flap, sz * 0.28, sz * 0.38 * flap, sz * 0.28, -0.35, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = 'rgba(27,22,36,0.65)';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 1.4, sz * 0.48, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            // Catch collision against the SAME 2.5D kitten!
-            if (Math.hypot(b.x - kx, b.y - ky) < 52) {
-              bfScore++;
-              bfScoreEl.textContent = bfScore;
-              kitten.audio.playChime([659.25, 880, 1174.6], 0.035);
-              kitten.spawnHeartAtHead(1);
-              bfTargets.splice(i, 1);
-              bfTargets.push(spawnButterfly(rw, rh));
-            }
-          }
-
-          bfRaf = requestAnimationFrame(loop);
         }
         bfRaf = requestAnimationFrame(loop);
-      }
-
-      function stopButterflyField() {
-        if (bfRaf) { cancelAnimationFrame(bfRaf); bfRaf = null; }
-      }
-
-      document.querySelectorAll('[data-scene]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeScene = btn.dataset.scene;
-          document.querySelectorAll('[data-scene]').forEach((b) => {
-            const act = b === btn;
-            b.classList.toggle('active', act);
-            b.setAttribute('aria-selected', String(act));
-          });
-          stage.className = `stage bg-${activeScene}`;
-          if (kitten.state === 'EAT' || activeScene === 'butterflies') {
-            kitten.setState('IDLE', 0);
-          }
-          if (activeScene === 'butterflies') {
-            startButterflyField();
-            stageHint.textContent = 'انقري أي فراشة لتقفز القطة بقوس جاذبية لاصطيادها';
-            kitten.say('هيا نصطاد الفراشات بقفزات عالية', 2600);
-          } else {
-            stopButterflyField();
-            stageHint.textContent = 'امسحي الرأس للخُرخُرة • اسحبي للنقل • انقري للمشي أو القفز';
-            if (activeScene === 'room') pointGazeAtCake();
-          }
-          syncSafeZones();
-        });
-      });
-
-      // Stage click -> walk or parabolic jump arc!
-      stage.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('.scene-strip, .safezone-demo, .k-body-hitbox, .k-pet-hitbox')) return;
-        stopDemo();
-        const r = stage.getBoundingClientRect();
-        const tx = e.clientX - r.left;
-        const ty = e.clientY - r.top;
-        kitten.setLookTarget(e.clientX, e.clientY);
-
-        if (activeScene === 'butterflies') {
-          kitten.jumpArcTo(tx, Math.min(ty + 65, r.height - 26), {
-            height: Math.max(90, Math.min(165, (r.height - ty) * 0.65)),
-            duration: 0.62,
-            ignoreSafeZones: true
-          });
-        } else {
-          const groundTargetY = Math.max(185, Math.min(r.height - 26, ty + 18));
-          if (Math.abs(ty - (kitten.y - 110)) > 85 && ty < kitten.y - 75) {
-            kitten.jumpArcTo(tx, groundTargetY, { height: 108, duration: 0.64 });
-          } else {
-            kitten.walkTo(tx, groundTargetY);
-          }
-        }
-      });
-
-      // ---- State Buttons ----
-      const STATE_LINES = {
-        IDLE: 'أراقب الكعكة وأتنفّس بهدوء',
-        WALK: 'خطوات متناوبة مع حركة الذيل والوشاح',
-        SURPRISED: 'واااو، ما أجمل هذه اللحظة',
-        EAT: 'مممم، قطعة كيك فراولة لذيذة',
-        WIND_BLOWN: 'هواء قوي طيّر الوشاح للخلف',
-        JEALOUS: 'هممف، أريد حصة من الاهتمام أيضاً',
-        JUMP_ARC: 'قفزة مقوّسة بجاذبية وغبار نجوم',
-        DANCE: 'رقصة فرح صغيرة لعيد ميلاد نبأ',
-        DRAGGED: 'اسحبيني باللمس وجرّبي قصور الحركة'
       };
+      bfRaf = requestAnimationFrame(loop);
+    }
+    function stopBf() {
+      if (bfRaf) { cancelAnimationFrame(bfRaf); bfRaf = null; }
+    }
 
-      function runStateButton(st) {
-        const r = stage.getBoundingClientRect();
-        if (st === 'WALK') {
-          const destX = kitten.x > r.width * 0.5 ? Math.max(70, r.width * 0.22) : Math.min(r.width - 70, r.width * 0.78);
-          kitten.walkTo(destX, Math.max(210, r.height - 34));
-        } else if (st === 'JUMP_ARC') {
-          const destX = kitten.x > r.width * 0.5 ? Math.max(85, kitten.x - 95) : Math.min(r.width - 85, kitten.x + 95);
-          kitten.jumpArcTo(destX, Math.max(210, r.height - 34), { height: 118, duration: 0.68 });
+    document.querySelectorAll('[data-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeScene = btn.dataset.scene;
+        document.querySelectorAll('[data-scene]').forEach((b) => {
+          const act = b === btn;
+          b.classList.toggle('active', act);
+          b.setAttribute('aria-selected', String(act));
+        });
+        stage.className = `stage bg-${activeScene}`;
+        const isBf = activeScene === 'butterflies';
+        cat.setButterflyMode(isBf);
+        if (cat.state === 'EAT' || isBf) cat.setState('IDLE');
+        if (isBf) {
+          startBf();
+          applyCam('hero');
+          stageHint.textContent = 'انقري أي مكان في الساحة لتقفز القطة وتصطاد الفراشات';
+          cat.say('هيا نصطاد الفراشات بالقفز المقوّس', 2500);
         } else {
-          kitten.setState(st, 0);
+          stopBf();
+          stageHint.textContent = 'اسحبي الخلفية للدوران 360° • امسحي الرأس للخُرخُرة • انقري الأرضية للمشي';
         }
-        kitten.say(STATE_LINES[st] || '', 2600);
-      }
-
-      document.querySelectorAll('[data-state]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          stopDemo();
-          runStateButton(btn.dataset.state);
-        });
-      });
-
-      // ---- Accessories ----
-      document.querySelectorAll('[data-acc]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('[data-acc]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          kitten.setAccessory(btn.dataset.acc);
-          kitten.audio.playChime([587.3, 739.9], 0.03);
-        });
-      });
-
-      // ---- Flip / Zoom / SafeZone / Pet / Mute ----
-      const flipLabel = document.getElementById('flip-label');
-      document.getElementById('flip-btn').addEventListener('click', () => {
-        facingDir *= -1;
-        kitten.setFacing(facingDir);
-        flipLabel.textContent = facingDir === 1 ? 'اتجاه: يمين' : 'اتجاه: يسار';
-      });
-
-      const zoomBtn = document.getElementById('zoom-btn');
-      const zoomLabel = document.getElementById('zoom-label');
-      zoomBtn.addEventListener('click', () => {
-        isZoomed = !isZoomed;
-        zoomBtn.classList.toggle('active', isZoomed);
-        kitten.setScale(isZoomed ? ZOOM_SCALE : BASE_SCALE);
-        zoomLabel.textContent = isZoomed ? 'حجم الموقع 1×' : 'تقريب 1.65×';
         syncSafeZones();
       });
+    });
 
-      const safezoneBtn = document.getElementById('safezone-btn');
-      safezoneBtn.addEventListener('click', () => {
-        safeZoneOn = !safeZoneOn;
-        safezoneBtn.classList.toggle('active', safeZoneOn);
-        safezoneBox.classList.toggle('visible', safeZoneOn);
-        syncSafeZones();
-        kitten.say(safeZoneOn ? 'ابتعدتُ تلقائياً عن الزر المحمي' : 'المسرح مفتوح بالكامل الآن', 2400);
-      });
-
-      document.getElementById('pet-test-btn').addEventListener('click', () => {
+    // ---- Demo All Sequence (Showcases full skeleton & face!) ----
+    const demoBtn = document.getElementById('demo-btn');
+    const demoLabel = document.getElementById('demo-label');
+    const DEMO_SEQ = [
+      { id: 'WALK',     cam: 'side', ms: 2600, msg: '١/٩ • مشي رباعي بـ 4 أرجل مفصلية' },
+      { id: 'EAT',      cam: 'face', ms: 2900, msg: '٢/٩ • فتح الفك وتحريك اللسان للأكل' },
+      { id: 'STRETCH',  cam: 'side', ms: 3400, msg: '٣/٩ • تمدّد قط حقيقي مع تثاؤب واسع' },
+      { id: 'SIT',      cam: 'hero', ms: 2000, msg: '٤/٩ • جلوس طبيعي بثني الساقين الخلفيتين' },
+      { id: 'GROOM',    cam: 'face', ms: 2700, msg: '٥/٩ • رفع الكف وتنظيفها باللسان' },
+      { id: 'SLEEP',    cam: 'hero', ms: 2800, msg: '٦/٩ • نوم ملتّف وأجفان مغلقة بالكامل' },
+      { id: 'PETTING',  cam: 'face', ms: 2600, msg: '٧/٩ • مسح الرأس وخُرخُرة حقيقية' },
+      { id: 'MEOW',     cam: 'face', ms: 1900, msg: '٨/٩ • مواء حقيقي مع حركة الفك' },
+      { id: 'DANCE',    cam: 'hero', ms: 2600, msg: '٩/٩ • رقصة احتفالية بتلويح الكفين' }
+    ];
+    function stopDemo() {
+      if (!demoRunning) return;
+      demoRunning = false;
+      if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
+      demoBtn.classList.remove('running');
+      demoLabel.innerHTML = 'تشغيل عرض تلقائي (<bdi dir="ltr">Demo All</bdi>)';
+    }
+    function runStep(i) {
+      if (!demoRunning) return;
+      if (i >= DEMO_SEQ.length) {
         stopDemo();
-        kitten.triggerPetting(2400);
-        kitten.say('خرخرخر... شكراً على مسح الرأس', 2500);
-      });
-
-      const muteBtn = document.getElementById('mute-btn');
-      const muteIcon = document.getElementById('mute-icon');
-      let isMuted = false;
-      muteBtn.addEventListener('click', () => {
-        isMuted = !isMuted;
-        kitten.audio.setMuted(isMuted);
-        muteIcon.innerHTML = isMuted
-          ? '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/>'
-          : '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
-      });
-
-      // ---- Demo All Sequence ----
-      const demoBtn = document.getElementById('demo-btn');
-      const demoLabel = document.getElementById('demo-label');
-      const DEMO_SEQ = [
-        { type: 'state', id: 'IDLE', ms: 1900, msg: '١/١٠ • سكون وتنفّس ورمش تلقائي' },
-        { type: 'state', id: 'WALK', ms: 2400, msg: '٢/١٠ • مشي متناوب بالأقدام والذيل والوشاح' },
-        { type: 'pet',   id: 'PETTING', ms: 2300, msg: '٣/١٠ • مسح الرأس: عيون مبتسمة وقلوب وخُرخُرة' },
-        { type: 'state', id: 'SURPRISED', ms: 2100, msg: '٤/١٠ • دهشة وقفزة قصيرة' },
-        { type: 'state', id: 'EAT', ms: 2400, msg: '٥/١٠ • أكل قطعة كيك الفراولة' },
-        { type: 'state', id: 'WIND_BLOWN', ms: 2200, msg: '٦/١٠ • نفخة الريح ورفرفة الوشاح' },
-        { type: 'state', id: 'JEALOUS', ms: 2300, msg: '٧/١٠ • غيرة لطيفة من الرسالة' },
-        { type: 'state', id: 'JUMP_ARC', ms: 1900, msg: '٨/١٠ • قفز مقوّس بجاذبية وغبار نجوم' },
-        { type: 'state', id: 'DANCE', ms: 2500, msg: '٩/١٠ • رقصة احتفالية' },
-        { type: 'state', id: 'DRAGGED', ms: 2000, msg: '١٠/١٠ • وضعية السحب والقصور الذاتي' }
-      ];
-
-      function stopDemo() {
-        if (!demoRunning) return;
-        demoRunning = false;
-        if (demoTimer) { clearTimeout(demoTimer); demoTimer = null; }
-        demoBtn.classList.remove('running');
-        demoLabel.innerHTML = 'تشغيل عرض تلقائي (<bdi dir="ltr">Demo All</bdi>)';
+        applyCam('hero');
+        cat.setState('IDLE');
+        cat.say('انتهى العرض! جرّبي الدوران 360° والأزرار', 2800);
+        return;
       }
-
-      function runDemoStep(idx) {
-        if (!demoRunning) return;
-        if (idx >= DEMO_SEQ.length) {
-          stopDemo();
-          kitten.setState('IDLE', 0);
-          kitten.say('انتهى العرض! جرّبي الأزرار أو لمس القطة', 3000);
-          return;
-        }
-        const s = DEMO_SEQ[idx];
-        if (s.type === 'pet') {
-          kitten.triggerPetting(s.ms - 100);
-        } else {
-          runStateButton(s.id);
-        }
-        kitten.say(s.msg, s.ms - 150);
-        demoTimer = setTimeout(() => runDemoStep(idx + 1), s.ms);
+      const s = DEMO_SEQ[i];
+      applyCam(s.cam);
+      cat.setState(s.id);
+      cat.say(s.msg, s.ms - 180);
+      demoTimer = setTimeout(() => runStep(i + 1), s.ms);
+    }
+    demoBtn.addEventListener('click', () => {
+      if (demoRunning) { stopDemo(); cat.setState('IDLE'); }
+      else {
+        demoRunning = true;
+        demoBtn.classList.add('running');
+        demoLabel.textContent = 'إيقاف العرض التلقائي';
+        runStep(0);
       }
+    });
 
-      demoBtn.addEventListener('click', () => {
-        if (demoRunning) {
-          stopDemo();
-          kitten.setState('IDLE', 0);
-        } else {
-          demoRunning = true;
-          demoBtn.classList.add('running');
-          demoLabel.textContent = 'إيقاف العرض التلقائي';
-          runDemoStep(0);
-        }
-      });
-
-      window.addEventListener('resize', () => {
-        kitten.handleResize();
-        syncSafeZones();
-        pointGazeAtCake();
-        if (activeScene === 'butterflies') resizeBfCanvas();
-      });
-
-      // Init default crown gaze demo softly
+    window.addEventListener('resize', () => {
+      cat.handleResize();
       syncSafeZones();
-      pointGazeAtCake();
-      kitten.say('أهلاً بكِ! امسحي رأسي أو اضغطي Demo All', 3200);
-      window.__nabaKitten = kitten;
-    })();
+      if (activeScene === 'butterflies') resizeBf();
+    });
   </script>
 </body>
 </html>
