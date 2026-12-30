@@ -68,12 +68,24 @@
   const ACCESSORY_LAYOUT = {
     crown: { layer: 'acc_crown', w: 118, left: 256, top: 40, rot: -10 },
     bow:   { layer: 'acc_bow',   w: 92,  left: 244, top: 68, rot: -8  },
-    hat:   { layer: 'acc_hat',   w: 102, left: 258, top: -2, rot: -8  }
+    hat:   { layer: 'acc_hat',   w: 100, left: 264, top: 10, rot: -7  }
   };
 
   function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function damp(cur, target, lambda, dt) { return lerp(cur, target, 1 - Math.exp(-lambda * dt)); }
+  function springStep(st, target, dt, stiffness, damping, calm = false) {
+    if (calm) { st.x = target; st.v = 0; return st.x; }
+    const h = dt / 4;
+    for (let i = 0; i < 4; i++) {
+      st.v += ((target - st.x) * stiffness - st.v * damping) * h;
+      st.x += st.v * h;
+    }
+    if (Math.abs(target - st.x) < 5e-4 && Math.abs(st.v) < 5e-4) {
+      st.x = target; st.v = 0;
+    }
+    return st.x;
+  }
 
   function injectStylesOnce() {
     if (document.getElementById('naba-kitten-25d-styles')) return;
@@ -238,13 +250,14 @@
         position: absolute;
         left: 0;
         top: 0;
+        right: auto;
         width: max-content;
-        max-width: min(210px, 58vw);
+        max-width: min(214px, 60vw);
         padding: 7px 12px;
         border-radius: 14px;
-        background: rgba(27, 22, 36, 0.90);
-        border: 1px solid rgba(251, 246, 238, 0.16);
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+        background: rgba(27, 22, 36, 0.94);
+        border: 1px solid rgba(212, 163, 89, 0.34);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
         color: #fbf6ee;
         font-size: 12.5px;
         line-height: 1.5;
@@ -253,7 +266,7 @@
         opacity: 0;
         transform-origin: 50% 100%;
         transition: opacity 0.22s ease;
-        z-index: 52;
+        z-index: 56;
       }
       .k-speech.visible { opacity: 1; }
       .k-sr-live {
@@ -273,9 +286,13 @@
    * plus soft pentatonic chimes for dance, jump landing, and butterfly catch.
    */
   class CatAudioEngine {
-    constructor() {
+    constructor(purrUrls = ['assets/cat_purr.ogg', 'assets/cat_purr.mp3']) {
       this.ctx = null;
       this.muted = false;
+      this.purrUrls = purrUrls;
+      this.purrBuffer = null;
+      this.purrLoading = false;
+      this.purrFailed = false;
       this.purrNodes = null;
       this.purrTimer = null;
       document.addEventListener('visibilitychange', () => {
@@ -305,6 +322,27 @@
       }
     }
 
+    _ensurePurrBuffer(ctx) {
+      if (this.purrBuffer || this.purrLoading || this.purrFailed || !ctx || typeof fetch !== 'function') return;
+      this.purrLoading = true;
+      (async () => {
+        for (const url of this.purrUrls) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const buf = await res.arrayBuffer();
+            this.purrBuffer = await ctx.decodeAudioData(buf);
+            this.purrLoading = false;
+            return;
+          } catch (e) {
+            // Try next format fallback (e.g. MP3 for older Safari)
+          }
+        }
+        this.purrFailed = true;
+        this.purrLoading = false;
+      })();
+    }
+
     setMuted(m) {
       this.muted = !!m;
       if (this.muted) this.stopPurr(0.06);
@@ -313,25 +351,42 @@
     startPurr(durationMs = 1500) {
       const ctx = this.ensureCtx();
       if (!ctx) return;
+      this._ensurePurrBuffer(ctx);
       if (this.purrTimer) clearTimeout(this.purrTimer);
       if (this.purrNodes) {
         // Extend active gentle purr without re-triggering click
-        this.purrTimer = setTimeout(() => this.stopPurr(0.32), durationMs);
+        this.purrTimer = setTimeout(() => this.stopPurr(0.34), durationMs);
         return;
+      }
+      if (this.purrBuffer) {
+        try {
+          const now = ctx.currentTime;
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(0.58, now + 0.18);
+          const src = ctx.createBufferSource();
+          src.buffer = this.purrBuffer;
+          src.loop = true;
+          src.connect(master);
+          master.connect(ctx.destination);
+          src.start(now);
+          this.purrNodes = { kind: 'buf', master, sources: [src] };
+          this.purrTimer = setTimeout(() => this.stopPurr(0.34), durationMs);
+          return;
+        } catch (e) {}
       }
       try {
         const now = ctx.currentTime;
         // Master envelope
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.11, now + 0.16);
+        master.gain.linearRampToValueAtTime(0.14, now + 0.18);
 
-        // Always-positive amplitude modulator: DC offset (0.65) + LFO (0.30 * sin) => [0.35, 0.95]
+        // Strictly positive 24.5 Hz pulse modulator: DC (0.62) + LFO (0.30 * sin) => [0.32, 0.92]
         const ampMod = ctx.createGain();
         ampMod.gain.setValueAtTime(0, now);
-
         const dc = ctx.createConstantSource();
-        dc.offset.setValueAtTime(0.65, now);
+        dc.offset.setValueAtTime(0.62, now);
         const lfo = ctx.createOscillator();
         lfo.type = 'sine';
         lfo.frequency.setValueAtTime(24.5, now);
@@ -341,52 +396,74 @@
         lfo.connect(lfoDepth);
         lfoDepth.connect(ampMod.gain);
 
-        // Soft warm chest harmonics (26Hz + 52Hz + gentle filtered breath noise)
-        const fund = ctx.createOscillator();
-        fund.type = 'sine';
-        fund.frequency.setValueAtTime(26, now);
+        // Slow natural breathing envelope (~2.4s): DC (0.82) + LFO (0.16 * sin) => [0.66, 0.98]
+        const breathMod = ctx.createGain();
+        breathMod.gain.setValueAtTime(0, now);
+        const bDc = ctx.createConstantSource();
+        bDc.offset.setValueAtTime(0.82, now);
+        const bLfo = ctx.createOscillator();
+        bLfo.type = 'sine';
+        bLfo.frequency.setValueAtTime(0.42, now);
+        const bDepth = ctx.createGain();
+        bDepth.gain.setValueAtTime(0.16, now);
+        bDc.connect(breathMod.gain);
+        bLfo.connect(bDepth);
+        bDepth.connect(breathMod.gain);
 
-        const harm = ctx.createOscillator();
-        harm.type = 'triangle';
-        harm.frequency.setValueAtTime(52, now);
-        const harmGain = ctx.createGain();
-        harmGain.gain.setValueAtTime(0.28, now);
+        // Multi-harmonic chest oscillators (26/52/104/156 Hz for smartphone speaker clarity)
+        const oscSpecs = [
+          ['sine', 26, 0.40],
+          ['triangle', 52, 0.28],
+          ['sine', 104, 0.22],
+          ['sine', 156, 0.14]
+        ];
+        const oscNodes = oscSpecs.map(([type, freq, level]) => {
+          const osc = ctx.createOscillator();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(level, now);
+          osc.connect(g);
+          g.connect(ampMod);
+          return osc;
+        });
 
-        // Soft breath texture
-        const bufLen = Math.floor(ctx.sampleRate * 1.2);
+        // Soft breath texture routed through dual warm formant bandpass filters (195 Hz + 330 Hz)
+        const bufLen = Math.floor(ctx.sampleRate * 1.4);
         const nBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
         const data = nBuf.getChannelData(0);
-        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.42;
         const noise = ctx.createBufferSource();
         noise.buffer = nBuf;
         noise.loop = true;
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.setValueAtTime(170, now);
-        bp.Q.setValueAtTime(0.9, now);
-        const nGain = ctx.createGain();
-        nGain.gain.setValueAtTime(0.32, now);
+        const bp1 = ctx.createBiquadFilter();
+        bp1.type = 'bandpass'; bp1.frequency.setValueAtTime(195, now); bp1.Q.setValueAtTime(1.3, now);
+        const nG1 = ctx.createGain(); nG1.gain.setValueAtTime(0.32, now);
+        const bp2 = ctx.createBiquadFilter();
+        bp2.type = 'bandpass'; bp2.frequency.setValueAtTime(330, now); bp2.Q.setValueAtTime(1.1, now);
+        const nG2 = ctx.createGain(); nG2.gain.setValueAtTime(0.20, now);
+        noise.connect(bp1); bp1.connect(nG1); nG1.connect(ampMod);
+        noise.connect(bp2); bp2.connect(nG2); nG2.connect(ampMod);
 
-        // Warm lowpass to eliminate any harsh harmonics or buzz
+        // Warm lowpass to eliminate harsh harmonics or buzz
         const lp = ctx.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(250, now);
+        lp.frequency.setValueAtTime(480, now);
         lp.Q.setValueAtTime(0.7, now);
 
-        fund.connect(ampMod);
-        harm.connect(harmGain); harmGain.connect(ampMod);
-        noise.connect(bp); bp.connect(nGain); nGain.connect(ampMod);
-        ampMod.connect(lp);
+        ampMod.connect(breathMod);
+        breathMod.connect(lp);
         lp.connect(master);
         master.connect(ctx.destination);
 
-        dc.start(now); lfo.start(now); fund.start(now); harm.start(now); noise.start(now);
-        this.purrNodes = { master, dc, lfo, fund, harm, noise };
-        this.purrTimer = setTimeout(() => this.stopPurr(0.35), durationMs);
+        const sources = [dc, lfo, bDc, bLfo, ...oscNodes, noise];
+        sources.forEach((s) => s.start(now));
+        this.purrNodes = { kind: 'synth', master, sources };
+        this.purrTimer = setTimeout(() => this.stopPurr(0.34), durationMs);
       } catch (e) {}
     }
 
-    stopPurr(fadeSec = 0.25) {
+    stopPurr(fadeSec = 0.28) {
       if (this.purrTimer) { clearTimeout(this.purrTimer); this.purrTimer = null; }
       const nodes = this.purrNodes;
       if (!nodes || !this.ctx) return;
@@ -397,11 +474,7 @@
         nodes.master.gain.setValueAtTime(Math.max(0.0001, nodes.master.gain.value), now);
         nodes.master.gain.exponentialRampToValueAtTime(0.0001, now + fadeSec);
         const stopAt = now + fadeSec + 0.05;
-        nodes.dc.stop(stopAt);
-        nodes.lfo.stop(stopAt);
-        nodes.fund.stop(stopAt);
-        nodes.harm.stop(stopAt);
-        nodes.noise.stop(stopAt);
+        nodes.sources.forEach((s) => { try { s.stop(stopAt); } catch (e) {} });
       } catch (e) {}
     }
 
@@ -449,8 +522,13 @@
       this.scale = typeof opts.scale === 'number' ? opts.scale : 0.36;
       this.onStateChange = opts.onStateChange || (() => {});
       this.onFpsSample = opts.onFpsSample || (() => {});
-      this.audio = new CatAudioEngine();
-      this.reducedMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.audio = new CatAudioEngine(opts.purrUrls);
+      this._rmMql = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      this.reducedMotion = !!(this._rmMql && this._rmMql.matches);
+      this._onRmChange = (e) => { this.reducedMotion = !!e.matches; };
+      if (this._rmMql && this._rmMql.addEventListener) {
+        this._rmMql.addEventListener('change', this._onRmChange);
+      }
 
       // Ground-point coordinates (px relative to mount container)
       this.x = opts.x ?? 180;
@@ -490,13 +568,17 @@
       this.arcPeakH = 110;
       this.arcOnLand = null;
 
-      // Animation accumulators
+      // Animation accumulators & critically-damped / snappy springs
       this.clock = 0;
       this.walkPhase = 0;
       this.sx = 1;
       this.sy = 1;
       this.bodyTilt = 0;
       this.headTilt = 0;
+      this.sxSpring = { x: 1, v: 0 };
+      this.sySpring = { x: 1, v: 0 };
+      this.bodyTiltSpring = { x: 0, v: 0 };
+      this.headTiltSpring = { x: 0, v: 0 };
       this.headY = 0;
       this.earLRot = 0;
       this.earRRot = 0;
@@ -529,12 +611,15 @@
       this.speechW = 160;
       this.speechH = 40;
 
-      // rAF & FPS measurement
+      // rAF, visibility & FPS measurement
       this.rafId = null;
       this.lastFrame = 0;
       this.fpsAcc = 0;
       this.fpsFrames = 0;
       this.fpsReportAt = 0;
+      this.isVisible = true;
+      this._io = null;
+      this._onVisChange = null;
       this.destroyed = false;
 
       // Pointer drag/pet state
@@ -686,10 +771,9 @@
       petHit.setAttribute('aria-label', 'امسحي رأس القطة للتدليل والخُرخُرة');
       headGroup.appendChild(petHit);
 
-      // Speech bubble OUTSIDE flipWrap so Arabic/Kurdish/English never mirror
+      // Speech bubble mounted directly on stage (outside actor stacking context & flipWrap)
       const speech = document.createElement('div');
       speech.className = 'k-speech';
-      actor.appendChild(speech);
 
       // Live screen reader region
       const sr = document.createElement('div');
@@ -702,6 +786,7 @@
       fx.className = 'k-fx-layer';
 
       this.mount.appendChild(actor);
+      this.mount.appendChild(speech);
       document.body.appendChild(fx);
 
       this.elActor = actor;
@@ -949,6 +1034,8 @@
       if (newState === 'SURPRISED') {
         this.jumpVy = 320;
         this.sx = 0.90; this.sy = 1.13;
+        this.sxSpring.x = 0.90; this.sxSpring.v = 0.9;
+        this.sySpring.x = 1.13; this.sySpring.v = -1.1;
         this.audio.playChime([587.3, 880, 1046.5], 0.032);
       } else if (newState === 'WIND_BLOWN') {
         this.audio.playSoftHop();
@@ -958,7 +1045,22 @@
         this.jumpArcTo(this.x + this.facing * 52, this.y, { height: 108, duration: 0.68 });
       }
 
-      if (prev !== newState) this.onStateChange(newState);
+      if (prev !== newState) {
+        const srLabels = {
+          IDLE: 'القطة في وضع السكون',
+          WALK: 'القطة تمشي',
+          SURPRISED: 'القطة متفاجئة',
+          EAT: 'القطة تأكل الكعكة',
+          WIND_BLOWN: 'القطة تواجه نفخة ريح',
+          JEALOUS: 'القطة غيورة بلطف',
+          JUMP_ARC: 'القطة تقفز بقوس',
+          DANCE: 'القطة ترقص فرحاً',
+          DRAGGED: 'القطة قيد السحب',
+          PETTING: 'القطة تستمتع بمسح الرأس وتخرخر'
+        };
+        if (this.elSr && srLabels[newState]) this.elSr.textContent = srLabels[newState];
+        this.onStateChange(newState);
+      }
     }
 
     triggerPetting(durationMs = 2400) {
@@ -968,9 +1070,13 @@
       this.eyelidOpacity = Math.max(this.eyelidOpacity, 0.85);
       this.blushOpacity = Math.max(this.blushOpacity, 0.72);
       if (this.state === 'IDLE' || this.state === 'WALK' || this.state === 'PETTING') {
+        const prev = this.state;
         this.state = 'PETTING';
         this.stateTime = 0;
         this.stateDuration = durationMs / 1000;
+        if (prev !== 'PETTING' && this.elSr) {
+          this.elSr.textContent = 'القطة تستمتع بمسح الرأس وتخرخر';
+        }
         this.onStateChange('PETTING');
       }
     }
@@ -998,10 +1104,13 @@
       if (Math.abs(safe.x - this.x) > 4) this.setFacing(safe.x > this.x ? 1 : -1);
       // Anticipation squash
       this.sx = 1.14; this.sy = 0.84;
+      this.sxSpring.x = 1.14; this.sxSpring.v = -1.2;
+      this.sySpring.x = 0.84; this.sySpring.v = 1.4;
       this.state = 'JUMP_ARC';
       this.stateTime = 0;
       this.stateDuration = this.arcDur + 0.12;
       this.audio.playSoftHop();
+      if (this.elSr) this.elSr.textContent = 'القطة تقفز بقوس';
       this.onStateChange('JUMP_ARC');
     }
 
@@ -1010,9 +1119,10 @@
       this.elSpeech.textContent = text;
       this.elSpeech.classList.add('visible');
       this.speechVisible = true;
-      // Estimate dimensions cleanly without layout thrashing per frame
-      this.speechW = Math.min(210, Math.max(84, text.length * 7.4));
-      this.speechH = text.length > 26 ? 56 : 36;
+      // Measure once outside rAF (zero per-frame layout reflow)
+      const r = this.elSpeech.getBoundingClientRect();
+      this.speechW = r.width || Math.min(214, Math.max(84, text.length * 7.4));
+      this.speechH = r.height || (text.length > 26 ? 56 : 36);
       this._placeSpeechBubble();
       if (this.speechTimer) clearTimeout(this.speechTimer);
       this.speechTimer = setTimeout(() => {
@@ -1024,31 +1134,54 @@
     _placeSpeechBubble() {
       if (!this.speechVisible) return;
       const mRect = this.mountRect || { width: 390, height: 600 };
+      const minX = 10;
+      const maxX = Math.max(10, mRect.width - this.speechW - 10);
+      const minY = 54;
+      const maxY = Math.max(54, mRect.height - this.speechH - 36);
+
       const headScreenY = this.y - this.jumpY - 405 * this.scale;
-      let bx = this.x - this.speechW * 0.5;
-      let by = headScreenY - this.speechH - 10;
-      // Keep inside viewport edges
-      bx = clamp(bx, 10, Math.max(10, mRect.width - this.speechW - 10));
-      if (by < 54) {
-        // Flip below head or to side if near top edge
+      let bx = clamp(this.x - this.speechW * 0.5, minX, maxX);
+      let by = headScreenY - this.speechH - 12;
+
+      if (by < minY) {
         by = this.y - this.jumpY - 220 * this.scale;
         bx = this.x < mRect.width * 0.5
-          ? Math.min(mRect.width - this.speechW - 10, this.x + 110 * this.scale)
-          : Math.max(10, this.x - 110 * this.scale - this.speechW);
+          ? Math.min(maxX, this.x + 115 * this.scale)
+          : Math.max(minX, this.x - 115 * this.scale - this.speechW);
       }
-      // Avoid safeZones using cached boxes only
-      for (const z of this.safeZones) {
-        const hitX = bx < z.right && (bx + this.speechW) > z.left;
-        const hitY = by < z.bottom && (by + this.speechH) > z.top;
-        if (hitX && hitY) {
-          if (z.top - this.speechH - 8 > 52) by = z.top - this.speechH - 8;
-          else by = z.bottom + 8;
+      bx = clamp(bx, minX, maxX);
+      by = clamp(by, minY, maxY);
+
+      const hitsAny = (x, y) => this.safeZones.some((z) =>
+        x < z.right && (x + this.speechW) > z.left && y < z.bottom && (y + this.speechH) > z.top
+      );
+
+      if (hitsAny(bx, by)) {
+        const hitZ = this.safeZones.find((z) =>
+          bx < z.right && (bx + this.speechW) > z.left && by < z.bottom && (by + this.speechH) > z.top
+        );
+        const candidates = [
+          { x: bx, y: hitZ.top - this.speechH - 10 },
+          { x: bx, y: hitZ.bottom + 10 },
+          { x: hitZ.left - this.speechW - 10, y: by },
+          { x: hitZ.right + 10, y: by }
+        ];
+        const picked = candidates.find((c) =>
+          c.x >= minX && c.x <= maxX && c.y >= minY && c.y <= maxY && !hitsAny(c.x, c.y)
+        );
+        if (picked) {
+          bx = picked.x;
+          by = picked.y;
+        } else {
+          // Fallback: prefer below or above clamped within viewport
+          const below = clamp(hitZ.bottom + 10, minY, maxY);
+          const above = clamp(hitZ.top - this.speechH - 10, minY, maxY);
+          by = (below > hitZ.bottom) ? below : above;
         }
       }
-      // Relative to .k-actor origin (this.x - 256, this.y - 486)
-      const lx = bx - (this.x - 256);
-      const ly = by - (this.y - 486);
-      this.elSpeech.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+      bx = clamp(bx, minX, maxX);
+      by = clamp(by, minY, maxY);
+      this.elSpeech.style.transform = `translate3d(${bx.toFixed(1)}px, ${by.toFixed(1)}px, 0)`;
     }
 
     spawnHeartAtHead(count = 2) {
@@ -1196,6 +1329,8 @@
           this.jumpY = 0;
           if (Math.abs(this.jumpVy) > 150) {
             this.sx = 1.13; this.sy = 0.87;
+            this.sxSpring.x = 1.13; this.sxSpring.v = 0.7;
+            this.sySpring.x = 0.87; this.sySpring.v = -0.7;
             this.spawnLandingDust(6);
           }
           this.jumpVy = 0;
@@ -1266,6 +1401,8 @@
             this.arcActive = false;
             this.jumpY = 0;
             this.sx = 1.18; this.sy = 0.82; // crisp squash on landing
+            this.sxSpring.x = 1.18; this.sxSpring.v = 0.8;
+            this.sySpring.x = 0.82; this.sySpring.v = -0.8;
             this.spawnLandingDust(9);
             const cb = this.arcOnLand;
             this.arcOnLand = null;
@@ -1380,12 +1517,11 @@
         }
       }
 
-      // Smooth exponential damping across all joints
-      const k = 12;
-      this.sx = damp(this.sx, tSx, k, dt);
-      this.sy = damp(this.sy, tSy, k, dt);
-      this.bodyTilt = damp(this.bodyTilt, tBodyTilt, 10, dt);
-      this.headTilt = damp(this.headTilt, tHeadTilt, 10, dt);
+      // Snappy sub-stepped springs for weight/overshoot + exponential damping for soft joints
+      this.sx = springStep(this.sxSpring, tSx, dt, 260, 22, this.reducedMotion);
+      this.sy = springStep(this.sySpring, tSy, dt, 260, 22, this.reducedMotion);
+      this.bodyTilt = springStep(this.bodyTiltSpring, tBodyTilt, dt, 180, 20, this.reducedMotion);
+      this.headTilt = springStep(this.headTiltSpring, tHeadTilt, dt, 200, 21, this.reducedMotion);
       this.headY = damp(this.headY, tHeadY, 12, dt);
       this.earLRot = damp(this.earLRot, tEarL, 14, dt);
       this.earRRot = damp(this.earRRot, tEarR, 14, dt);
@@ -1433,11 +1569,28 @@
       if (this.speechVisible) this._placeSpeechBubble();
     }
 
-    _startLoop() {
+    _resumeLoop() {
+      if (this.destroyed || this.rafId || !this.isVisible || document.hidden) return;
       this.lastFrame = performance.now();
+      this.fpsAcc = 0;
+      this.fpsFrames = 0;
       this.fpsReportAt = this.lastFrame + 600;
-      const tick = (now) => {
-        if (this.destroyed) return;
+      this.rafId = requestAnimationFrame(this._tick);
+    }
+
+    _pauseLoop() {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    }
+
+    _startLoop() {
+      this._tick = (now) => {
+        if (this.destroyed || !this.isVisible || document.hidden) {
+          this.rafId = null;
+          return;
+        }
         const rawDt = (now - this.lastFrame) / 1000;
         this.lastFrame = now;
         const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
@@ -1453,9 +1606,26 @@
           this.fpsFrames = 0;
           this.fpsReportAt = now + 700;
         }
-        this.rafId = requestAnimationFrame(tick);
+        this.rafId = requestAnimationFrame(this._tick);
       };
-      this.rafId = requestAnimationFrame(tick);
+
+      if (typeof IntersectionObserver === 'function') {
+        this._io = new IntersectionObserver((entries) => {
+          const latest = entries[entries.length - 1];
+          this.isVisible = latest.isIntersecting;
+          if (this.isVisible) this._resumeLoop();
+          else this._pauseLoop();
+        }, { rootMargin: '120px 0px' });
+        this._io.observe(this.mount);
+      }
+
+      this._onVisChange = () => {
+        if (document.hidden) this._pauseLoop();
+        else this._resumeLoop();
+      };
+      document.addEventListener('visibilitychange', this._onVisChange);
+
+      this._resumeLoop();
     }
 
     handleResize() {
@@ -1467,9 +1637,16 @@
 
     destroy() {
       this.destroyed = true;
-      if (this.rafId) cancelAnimationFrame(this.rafId);
+      this._pauseLoop();
+      if (this._io) { this._io.disconnect(); this._io = null; }
+      if (this._onVisChange) { document.removeEventListener('visibilitychange', this._onVisChange); this._onVisChange = null; }
+      if (this._rmMql && this._rmMql.removeEventListener && this._onRmChange) {
+        this._rmMql.removeEventListener('change', this._onRmChange);
+      }
+      if (this.speechTimer) { clearTimeout(this.speechTimer); this.speechTimer = null; }
       this.audio.stopPurr(0.05);
       this.elActor.remove();
+      this.elSpeech.remove();
       this.elFx.remove();
     }
   }
